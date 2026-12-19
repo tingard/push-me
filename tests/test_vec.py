@@ -54,3 +54,13 @@ def test_vec_env_config_sharing_does_not_corrupt_across_sub_envs():
         assert cfg.n_objects == 2, "make_vec_env must not mutate the caller's config"
     finally:
         vec_env.close()
+
+
+def test_vec_env_offsets_config_seed_per_worker():
+    cfg = PushTPOConfig(seed=0)
+    vec_env = make_vec_env(cfg, n_envs=3)
+    try:
+        assert [c.seed for c in vec_env.get_attr("config")] == [0, 1, 2]
+        assert cfg.seed == 0
+    finally:
+        vec_env.close()
